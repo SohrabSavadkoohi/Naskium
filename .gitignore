@@ -1,0 +1,13 @@
+__pycache__/
+*.pyc
+dist/
+build/
+resources/books/
+resources/covers/
+resources/store/
+resources/outputs/
+*.db
+*.db-shm
+*.db-wal
+settings.json
+*.log

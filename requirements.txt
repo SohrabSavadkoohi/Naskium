@@ -1,0 +1,8 @@
+PyQt6
+PyMuPDF
+Pillow
+edge-tts
+access-parser
+construct
+pyodbc; sys_platform == "win32"
+pywinrt; sys_platform == "win32"
