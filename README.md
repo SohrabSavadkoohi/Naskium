@@ -3,8 +3,8 @@
 [فارسی](README.fa.md) · [العربية](README.ar.md)
 
 Naskium is a personal library application for very large collections — designed
-for libraries of tens of thousands of volumes. It keeps your books, fiches
-(notes), highlights and reading progress on your own computer, in Persian,
+for libraries of tens of thousands of volumes. It keeps your books, notes,
+highlights and reading progress on your own computer, in Persian,
 Arabic and English.
 
 ![3D carousel](docs/screenshots/1_carousel.webp)
@@ -22,7 +22,7 @@ Arabic and English.
 - **Reader** for PDF, EPUB, BOK, MOBI, DOCX, DOC, TXT, Markdown, DjVu and AZW3,
   with whole-book smooth scrolling for reflowable formats, highlights, notes
   and undo.
-- **Fiches and notes** linked to the exact book and page, with a knowledge
+- **Notes** linked to the exact book and page, with a knowledge
   graph and Obsidian vault sync.
 - **Metadata in Persian, Arabic and English** from online sources, single-book
   or batch (you choose the language first; only empty fields are filled, and
