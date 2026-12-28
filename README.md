@@ -39,7 +39,7 @@ Arabic and English.
 
 ## Install and run
 
-1. 1. Download `Naskium.zip` from the Releases page and extract it.
+1. Download `Naskium.zip` from the Releases page and extract it.
 2. Put your book files in the `resources\books` folder beside the program
    file. Subfolders are fine; they are scanned recursively.
 3. Run the program. On first launch a guide dialog opens; press **Refresh**
