@@ -16,6 +16,19 @@ from PyInstaller.utils.hooks import collect_all, collect_submodules
 # (Versions/Current/QtQuickControls2Macos, run #2 2026-12-28).
 # PyInstaller's PyQt6 hooks collect the needed frameworks/plugins.
 datas, binaries, hiddenimports = [], [], []
+# QtWebEngineProcess helper is not collected by hooks (run #6 smoke:
+# app aborts searching Frameworks/.../Helpers/QtWebEngineProcess.app).
+# Add the helper .app explicitly at the searched location.
+try:
+    import PyQt6 as _pyqt6
+    _qt6 = os.path.join(os.path.dirname(_pyqt6.__file__), 'Qt6')
+    _helper = os.path.join(_qt6, 'lib', 'QtWebEngineCore.framework',
+                           'Helpers', 'QtWebEngineProcess.app')
+    if os.path.isdir(_helper):
+        datas.append((_helper,
+                      'PyQt6/Qt6/lib/QtWebEngineCore.framework/Helpers/QtWebEngineProcess.app'))
+except Exception:
+    pass
 for _pkg in ('keyring',):
     try:
         _d, _b, _h = collect_all(_pkg)
