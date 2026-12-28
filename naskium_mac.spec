@@ -64,6 +64,7 @@ exe = EXE(
     pyz, a.scripts, [], exclude_binaries=True,
     name='Naskium', debug=False, strip=False, upx=False,
     console=False, icon=os.path.join(base_dir, 'icon.icns'),
+    target_arch=os.environ.get('NASKIUM_TARGET_ARCH') or None,
 )
 coll = COLLECT(
     exe, a.binaries, a.zipfiles, a.datas,
