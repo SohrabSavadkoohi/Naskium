@@ -28,7 +28,7 @@ BOOKS = [{"id": 1, "title": "Alpha", "author": "A", "lang": "en"},
 class GuiClickTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.app = QApplication.instance() or QApplication([])
+        cls.app = QApplication.instance() or QApplication(["naskium-tests"])  # empty argv aborts Chromium on Linux
 
     def _carousel(self):
         from booklover.ui.carousel_view import CarouselView
