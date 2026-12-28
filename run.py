@@ -10,9 +10,10 @@ for _m in ("pymupdf.layout", "pymupdf4llm", "pymupdf4llm.helpers", "pymupdf4llm.
 # macOS bundle: point QtWebEngine at bundled helper wherever PyInstaller put it
 if getattr(sys, 'frozen', False) and sys.platform == 'darwin' and 'QTWEBENGINEPROCESS_PATH' not in os.environ:
     for _root, _dirs, _files in os.walk(getattr(sys, '_MEIPASS', '')):
-        if 'QtWebEngineProcess' in _files:
+        if 'QtWebEngineProcess' in _files and 'QTWEBENGINEPROCESS_PATH' not in os.environ:
             os.environ['QTWEBENGINEPROCESS_PATH'] = os.path.join(_root, 'QtWebEngineProcess')
-            break
+        if 'qtwebengine_resources.pak' in _files and 'QTWEBENGINE_RESOURCES_PATH' not in os.environ:
+            os.environ['QTWEBENGINE_RESOURCES_PATH'] = _root
 
 # Add application root to sys.path
 app_root = str(pathlib.Path(__file__).resolve().parent)

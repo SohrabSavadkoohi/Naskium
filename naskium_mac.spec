@@ -24,6 +24,10 @@ try:
     _qt6 = os.path.join(os.path.dirname(_pyqt6.__file__), 'Qt6')
     _helper = os.path.join(_qt6, 'lib', 'QtWebEngineCore.framework',
                            'Helpers', 'QtWebEngineProcess.app')
+    for _sub in ('resources', 'translations'):
+        _src = os.path.join(_qt6, _sub)
+        if os.path.isdir(_src):
+            datas.append((_src, os.path.join('PyQt6', 'Qt6', _sub)))
     if os.path.isdir(_helper):
         datas.append((_helper,
                       'PyQt6/Qt6/lib/QtWebEngineCore.framework/Helpers/QtWebEngineProcess.app'))
