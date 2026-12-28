@@ -1,0 +1,51 @@
+# -*- mode: python ; coding: utf-8 -*-
+# PyInstaller spec for Naskium on Linux (onedir).
+# Onedir, not onefile: QtWebEngine is large, onefile would unpack
+# hundreds of MB to /tmp on every launch. Ship dist/Naskium/ as tar.gz.
+# User data goes to ~/.local/share/Naskium/resources (see common_paths).
+import os
+
+base_dir = os.path.dirname(os.path.abspath(SPEC))
+
+from PyInstaller.utils.hooks import collect_all, collect_submodules
+datas, binaries, hiddenimports = collect_all('PyQt6')
+for _pkg in ('keyring',):
+    try:
+        _d, _b, _h = collect_all(_pkg)
+        datas += _d; binaries += _b; hiddenimports += _h
+    except Exception:
+        pass
+hiddenimports += collect_submodules('booklover')
+hiddenimports += collect_submodules('access_parser') + collect_submodules('construct')
+
+a = Analysis(
+    [os.path.join(base_dir, 'run.py')],
+    pathex=[base_dir],
+    binaries=binaries,
+    datas=datas + [
+        (os.path.join(base_dir, 'booklover'), 'booklover'),
+        (os.path.join(base_dir, 'icon.png'), '.'),
+        (os.path.join(base_dir, 'booklover', 'assets', 'fonts'),
+         'booklover/assets/fonts'),
+    ],
+    hiddenimports=hiddenimports + [
+        'sqlite3', '_sqlite3', 'asyncio', 'csv', 'difflib', 'struct',
+        'unicodedata', 'xml', 'xml.sax', 'xml.sax.saxutils', 'zipfile',
+        'zlib', 'hashlib', 'pymupdf', 'fitz', 'openpyxl', 'edge_tts',
+        'aiohttp', 'PyQt6.QtNetwork', 'PyQt6.QtWebEngineCore',
+        'PyQt6.QtWebEngineWidgets',
+    ],
+    hookspath=[], hooksconfig={}, runtime_hooks=[],
+    excludes=['tkinter', 'winrt', 'pyodbc'],
+    noarchive=False,
+)
+pyz = PYZ(a.pure, a.zipped_data)
+exe = EXE(
+    pyz, a.scripts, [], exclude_binaries=True,
+    name='Naskium', debug=False, strip=False, upx=False,
+    console=False, icon=os.path.join(base_dir, 'icon.png'),
+)
+coll = COLLECT(
+    exe, a.binaries, a.zipfiles, a.datas,
+    strip=False, upx=False, name='Naskium',
+)
