@@ -42,6 +42,11 @@ jobs:
             label: macOS Intel (x86_64)
             spec: naskium_mac.spec
             artifact: Naskium-macos-x86_64
+          - os: macos-15-intel
+            label: macOS Universal (arm64+x86_64)
+            spec: naskium_mac.spec
+            artifact: Naskium-macos-universal
+            target_arch: universal2
     steps:
       - uses: actions/checkout@v4
 
@@ -72,6 +77,8 @@ jobs:
         run: python -m unittest discover -s tests -t .
 
       - name: Build with PyInstaller
+        env:
+          NASKIUM_TARGET_ARCH: ${{ matrix.target_arch }}
         run: python -m PyInstaller ${{ matrix.spec }} --noconfirm
 
       - name: Smoke test built app (headless launch)
