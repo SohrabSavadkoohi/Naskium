@@ -41,7 +41,8 @@ class HelpTab(QWidget):
     def _open_books_folder(self):
         b_dir = get_books_dir()
         if b_dir.exists():
-            os.startfile(str(b_dir))
+            from ..core.common_paths import open_path
+            open_path(b_dir)
 
     def retranslate_ui(self):
         lang = get_lang()

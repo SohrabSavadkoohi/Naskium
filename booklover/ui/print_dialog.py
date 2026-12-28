@@ -329,7 +329,8 @@ class PrintDialog(QDialog):
             )
             if reply == QMessageBox.StandardButton.Yes:
                 try:
-                    os.startfile(dest, "print")
+                    from ..core.common_paths import open_path
+                    open_path(dest, verb="print")
                 except Exception as pe:
                     QMessageBox.warning(self, t("msg_error"), f"Could not send to system printer: {pe}")
 

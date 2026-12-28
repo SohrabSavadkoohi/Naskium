@@ -54,6 +54,13 @@ _TEXTS = {
 }
 
 
+_STEP1_UNIX = {
+    "fa": "۱. فایل‌های کتاب را در پوشهٔ کتاب‌های نسکیوم در پوشهٔ کاربرتان بگذارید:",
+    "ar": "١. ضع ملفات الكتب في مجلد كتب نسكيوم داخل مجلد المستخدم:",
+    "en": "1. Put your book files in the Naskium books folder inside your user folder:",
+}
+
+
 class FirstRunDialog(QDialog):
     def __init__(self, parent=None, refresh_cb=None):
         super().__init__(parent)
@@ -81,9 +88,21 @@ class FirstRunDialog(QDialog):
             return lbl
 
         add_label(texts["welcome"], bold=True)
-        add_label(texts["step1"])
+        import sys as _sys
+        if _sys.platform == "win32":
+            add_label(texts["step1"])
+            books_label = r"resources\books"
+        else:
+            # Linux/macOS: books live in the per-user data folder.
+            add_label(_STEP1_UNIX.get(lang, _STEP1_UNIX["en"]))
+            if getattr(_sys, "frozen", False) and _sys.platform == "darwin":
+                books_label = "~/Library/Application Support/Naskium/resources/books"
+            elif getattr(_sys, "frozen", False):
+                books_label = "~/.local/share/Naskium/resources/books"
+            else:
+                books_label = "resources/books"
 
-        self.lbl_books_dir = QLabel(r"resources\books")
+        self.lbl_books_dir = QLabel(books_label)
         self.lbl_books_dir.setWordWrap(True)
         self.lbl_books_dir.setTextInteractionFlags(
             Qt.TextInteractionFlag.TextSelectableByMouse
@@ -120,7 +139,8 @@ class FirstRunDialog(QDialog):
         try:
             folder = get_books_dir()
             folder.mkdir(parents=True, exist_ok=True)
-            os.startfile(str(folder))
+            from ..core.common_paths import open_path
+            open_path(folder)
         except Exception:
             pass
 

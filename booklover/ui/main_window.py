@@ -451,11 +451,12 @@ class MainWindow(QMainWindow):
 
 
 def run():
-    try:
-        import ctypes
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("sadati.naskium.app.3.6")
-    except Exception:
-        pass
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("sadati.naskium.app.3.6")
+        except Exception:
+            pass
 
     from .. import settings
     cfg = settings.load()
