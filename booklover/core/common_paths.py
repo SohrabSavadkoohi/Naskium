@@ -18,6 +18,30 @@ for _m in ("pymupdf.layout", "pymupdf4llm", "pymupdf4llm.helpers", "pymupdf4llm.
 
 IS_WIN = os.name == "nt"
 IS_MAC = sys.platform == "darwin"
+IS_LINUX = sys.platform.startswith("linux")
+
+
+def open_path(path, verb=None) -> bool:
+    """Open a file/folder with the OS default handler.
+
+    verb="print" is honoured on Windows (os.startfile print verb, as
+    before); on Linux/macOS the file simply opens for printing there.
+    """
+    import subprocess
+    p = str(path)
+    try:
+        if IS_WIN:
+            if verb:
+                os.startfile(p, verb)  # noqa: S606 - Windows only
+            else:
+                os.startfile(p)  # noqa: S606 - Windows only
+        elif IS_MAC:
+            subprocess.Popen(["open", p])
+        else:
+            subprocess.Popen(["xdg-open", p])
+        return True
+    except Exception:
+        return False
 
 
 def get_app_root() -> pathlib.Path:
@@ -29,7 +53,19 @@ def get_app_root() -> pathlib.Path:
 
 
 def get_resources_dir() -> pathlib.Path:
-    res = get_app_root() / "resources"
+    if getattr(sys, "frozen", False) and not IS_WIN:
+        # A frozen Linux/macOS binary may live in a read-only location
+        # (AppImage mount, /usr/bin, .app bundle): user data belongs in
+        # the per-user data dir, not beside the binary. Windows keeps
+        # the established beside-the-exe layout unchanged.
+        if IS_MAC:
+            base = pathlib.Path.home() / "Library" / "Application Support" / "Naskium"
+        else:
+            base = pathlib.Path(os.environ.get(
+                "XDG_DATA_HOME", str(pathlib.Path.home() / ".local" / "share"))) / "Naskium"
+        res = base / "resources"
+    else:
+        res = get_app_root() / "resources"
     (res / "books").mkdir(parents=True, exist_ok=True)
     (res / "store").mkdir(parents=True, exist_ok=True)
     (res / "outputs").mkdir(parents=True, exist_ok=True)
