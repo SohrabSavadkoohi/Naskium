@@ -1,5 +1,6 @@
 PyQt6
-PyMuPDF
+PyQt6-WebEngine
+PyMuPDF==1.26.7
 Pillow
 edge-tts
 access-parser
