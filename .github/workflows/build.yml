@@ -74,6 +74,35 @@ jobs:
       - name: Build with PyInstaller
         run: python -m PyInstaller ${{ matrix.spec }} --noconfirm
 
+      - name: Smoke test built app (headless launch)
+        env:
+          QT_QPA_PLATFORM: offscreen
+          QTWEBENGINE_DISABLE_SANDBOX: "1"
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = "macOS" ]; then
+            BIN="dist/Naskium.app/Contents/MacOS/Naskium"
+          else
+            BIN="dist/Naskium/Naskium"
+          fi
+          echo "Launching $BIN"
+          "$BIN" > smoke.log 2>&1 &
+          PID=$!
+          sleep 20
+          if kill -0 "$PID" 2>/dev/null; then
+            echo "SMOKE OK: app stayed alive 20s"
+            kill "$PID" || true
+            sleep 2
+            kill -9 "$PID" 2>/dev/null || true
+          else
+            wait "$PID"; CODE=$?
+            echo "SMOKE FAILED: app exited early with code $CODE"
+            cat smoke.log
+            exit 1
+          fi
+          echo "--- smoke.log tail ---"
+          tail -20 smoke.log || true
+
       - name: Package Linux build
         if: runner.os == 'Linux'
         run: tar -czf ${{ matrix.artifact }}.tar.gz -C dist Naskium
