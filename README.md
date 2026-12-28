@@ -39,11 +39,21 @@ Arabic and English.
 
 ## Install and run
 
-1. Download `Naskium.zip` from the Releases page and extract it.
-2. Put your book files in the `resources\books` folder beside the program
-   file. Subfolders are fine; they are scanned recursively.
-3. Run the program. On first launch a guide dialog opens; press **Refresh**
-   to index your books.
+**Windows:** download `Naskium.zip` from the Releases page, extract it, put
+your book files in `resources\books` beside `Naskium.exe` (subfolders are
+scanned recursively), run the program, and press **Refresh** on first launch.
+
+**Linux (x86_64):** download `Naskium-linux-x86_64.tar.gz`, extract it and
+run `Naskium/Naskium`. Books go in `~/.local/share/Naskium/resources/books`.
+A normal desktop install provides the needed system libraries (including
+libEGL); minimal installs may need `libegl1`.
+
+**macOS:** download `Naskium-macos-arm64.zip` (Apple Silicon) or
+`Naskium-macos-x86_64.zip` (Intel), extract it and move `Naskium.app` to
+Applications. Books go in
+`~/Library/Application Support/Naskium/resources/books`. The app is not
+signed with an Apple Developer ID, so on first launch right-click it and
+choose **Open** to allow it.
 
 Supported formats: PDF, EPUB, BOK, MOBI, DOCX, DOC, TXT, Markdown, DjVu, AZW3.
 

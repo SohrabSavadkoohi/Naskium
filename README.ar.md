@@ -39,11 +39,11 @@
 
 ## التثبيت والتشغيل
 
-١. نزّل ملف `Naskium.zip` من صفحة Releases وفكّ ضغطه.
-٢. ضع ملفات كتبك في مجلد `resources\books` بجانب ملف البرنامج.
-   المجلدات الفرعية مسموحة؛ تُمسح بشكل متكرر.
-٣. شغّل البرنامج. عند أول تشغيل يفتح حوار الدليل؛ اضغط زر **التحديث**
-   لفهرسة كتبك.
+**ويندوز:** نزّل ملف `Naskium.zip` من صفحة Releases وفكّ ضغطه، وضع كتبك في `resourcesooks` بجانب `Naskium.exe` (المجلدات الفرعية تُمسح أيضًا)، وشغّل البرنامج واضغط **التحديث** عند أول تشغيل.
+
+**لينكس (x86_64):** نزّل ملف `Naskium-linux-x86_64.tar.gz` وفكّ ضغطه وشغّل `Naskium/Naskium`. توضع الكتب في `~/.local/share/Naskium/resources/books`. التثبيت المعتاد لسطح المكتب يوفر مكتبات النظام اللازمة (ومنها libEGL)؛ التثبيت الأدنى قد يحتاج `libegl1`.
+
+**ماك:** نزّل ملف `Naskium-macos-arm64.zip` (Apple Silicon) أو `Naskium-macos-x86_64.zip` (إنتل)، وفكّ ضغطه وانقل `Naskium.app` إلى Applications. توضع الكتب في `~/Library/Application Support/Naskium/resources/books`. التطبيق غير موقّع بـ Apple Developer ID؛ عند أول تشغيل انقر عليه بالزر الأيمن واختر **Open**.
 
 الصيغ المدعومة: PDF وEPUB وBOK وMOBI وDOCX وDOC وTXT وMarkdown وDjVu
 وAZW3.
