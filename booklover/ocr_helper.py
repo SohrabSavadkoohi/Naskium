@@ -72,7 +72,14 @@ def ocr_page(png_bytes: bytes, temp_image_path: Optional[str] = None) -> str:
                 except Exception:
                     pass
 
-    # 2. Fallback: try Windows OCR if Tesseract returned empty
+    # 2. Fallback: try Windows OCR if Tesseract returned empty.
+    # On Linux/macOS without Tesseract there is no OCR engine: say so
+    # plainly instead of failing silently.
+    import sys as _sys
+    if _sys.platform != "win32" and not tess_exe:
+        print("[OCR] No OCR engine available on this system "
+              "(install tesseract with fas/ara/eng language data).")
+        return ""
     try:
         from winrt.windows.globalization import Language
         from winrt.windows.graphics.imaging import BitmapDecoder

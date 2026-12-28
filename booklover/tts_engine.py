@@ -15,6 +15,9 @@ stop() only sets a flag the worker honours within ~200 ms.
 """
 import asyncio
 import ctypes
+import shutil
+import subprocess
+import sys
 import os
 import queue
 import re
@@ -109,19 +112,22 @@ def _worker_loop() -> None:
             asyncio.run(_synthesize(text[:3000], voice, path))
             if gen != _generation or _stop_event.is_set():
                 continue
-            _mci(f"stop {_current_alias}")
-            _mci(f"close {_current_alias}")
-            if _mci(f'open "{path}" type mpegvideo alias {_current_alias}') != 0:
-                continue
-            _mci(f"play {_current_alias}")
-            while True:
-                if _stop_event.is_set() or gen != _generation:
-                    _mci(f"stop {_current_alias}")
-                    break
-                if _mci_mode() != "playing":
-                    break
-                time.sleep(0.2)
-            _mci(f"close {_current_alias}")
+            if sys.platform == "win32":
+                _mci(f"stop {_current_alias}")
+                _mci(f"close {_current_alias}")
+                if _mci(f'open "{path}" type mpegvideo alias {_current_alias}') != 0:
+                    continue
+                _mci(f"play {_current_alias}")
+                while True:
+                    if _stop_event.is_set() or gen != _generation:
+                        _mci(f"stop {_current_alias}")
+                        break
+                    if _mci_mode() != "playing":
+                        break
+                    time.sleep(0.2)
+                _mci(f"close {_current_alias}")
+            else:
+                _play_external(path, gen)
         except Exception as e:
             print(f"[TTS Error] {e}")
         finally:
@@ -130,6 +136,33 @@ def _worker_loop() -> None:
                 os.unlink(path)
             except Exception:
                 pass
+
+
+def _play_external(path: str, gen: int) -> None:
+    """Linux/macOS playback via an installed player; stop() kills it."""
+    players = []
+    if shutil.which("ffplay"):
+        players.append(["ffplay", "-nodisp", "-autoexit", "-loglevel", "quiet", path])
+    if shutil.which("mpv"):
+        players.append(["mpv", "--no-video", "--really-quiet", path])
+    if sys.platform == "darwin" and shutil.which("afplay"):
+        players.append(["afplay", path])
+    if shutil.which("paplay"):
+        players.append(["paplay", path])
+    if not players:
+        print("[TTS] No audio player found (install ffplay or mpv); cannot play speech.")
+        return
+    proc = subprocess.Popen(players[0], stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL)
+    while proc.poll() is None:
+        if _stop_event.is_set() or gen != _generation:
+            proc.terminate()
+            try:
+                proc.wait(timeout=2)
+            except Exception:
+                proc.kill()
+            break
+        time.sleep(0.1)
 
 
 def _ensure_worker() -> None:

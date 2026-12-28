@@ -20,7 +20,14 @@ DEFAULTS = {
 
 
 def appdir() -> pathlib.Path:
-    p = pathlib.Path(os.environ.get("APPDATA", str(pathlib.Path.home()))) / "Naskium"
+    import sys
+    if os.name == "nt":
+        p = pathlib.Path(os.environ.get("APPDATA", str(pathlib.Path.home()))) / "Naskium"
+    elif sys.platform == "darwin":
+        p = pathlib.Path.home() / "Library" / "Application Support" / "Naskium"
+    else:
+        p = pathlib.Path(os.environ.get(
+            "XDG_CONFIG_HOME", str(pathlib.Path.home() / ".config"))) / "Naskium"
     p.mkdir(parents=True, exist_ok=True)
     return p
 
