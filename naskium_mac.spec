@@ -11,7 +11,11 @@ import os
 base_dir = os.path.dirname(os.path.abspath(SPEC))
 
 from PyInstaller.utils.hooks import collect_all, collect_submodules
-datas, binaries, hiddenimports = collect_all('PyQt6')
+# Do NOT collect_all('PyQt6') on macOS: it duplicates Qt .framework
+# entries and COLLECT dies on a symlink collision
+# (Versions/Current/QtQuickControls2Macos, run #2 2026-12-28).
+# PyInstaller's PyQt6 hooks collect the needed frameworks/plugins.
+datas, binaries, hiddenimports = [], [], []
 for _pkg in ('keyring',):
     try:
         _d, _b, _h = collect_all(_pkg)
